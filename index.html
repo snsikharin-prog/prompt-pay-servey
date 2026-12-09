@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเก็บข้อมูลการโอนเงินจัดสรรรายได้วัสดุรีไซเคิล | ประจำปีการศึกษา 2569</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #0f5132;
+      --color-primary-hover: #0b3d26;
+      --color-primary-soft: #e8f5ee;
+      --color-accent: #198754;
+      --color-bg: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-text: #1e293b;
+      --color-text-muted: #475569;
+      --color-border: #cbd5e1;
+      --color-border-light: #e2e8f0;
+      --color-error: #b91c1c;
+      --color-error-bg: #fef2f2;
+      --color-error-border: #fecaca;
+      --color-success: #15803d;
+      --color-success-bg: #f0fdf4;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.25);
+      --transition-fast: 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(180deg, #e9f3ee 0%, var(--color-bg) 36%, #eef2f6 100%);
+      color: var(--color-text);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 32px) 16px 40px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* Header Section */
+    .card-header {
+      background: linear-gradient(135deg, var(--color-primary) 0%, #146c43 100%);
+      color: #ffffff;
+      padding: clamp(24px, 4vw, 36px) clamp(20px, 4vw, 32px);
+      text-align: center;
+    }
+
+    .logo-container {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.96);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .logo-fallback {
+      width: 52px;
+      height: 52px;
+      color: var(--color-primary);
+    }
+
+    .badge-year {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-size: clamp(0.92rem, 1.8vw, 1rem);
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 400;
+    }
+
+    /* Main Form Section */
+    .card-body {
+      padding: clamp(20px, 4vw, 32px);
+    }
+
+    .alert-banner {
+      display: none;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-banner.is-visible {
+      display: block;
+    }
+
+    .alert-banner--error {
+      background-color: var(--color-error-bg);
+      border-color: var(--color-error-border);
+      color: var(--color-error);
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: var(--color-text);
+    }
+
+    .required-mark {
+      color: var(--color-error);
+      margin-left: 3px;
+    }
+
+    .select-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-indicator {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      background-color: #e2e8f0;
+      flex-shrink: 0;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .form-control {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--color-text);
+      background-color: #ffffff;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.16);
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--color-error);
+      background-color: #fffafa;
+    }
+
+    .field-hint {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      margin-top: 6px;
+    }
+
+    .field-error {
+      display: none;
+      font-size: 0.86rem;
+      color: var(--color-error);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .field-error.is-visible {
+      display: block;
+    }
+
+    /* Consent Terms Box */
+    .consent-section {
+      background-color: #f8fafc;
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .consent-heading {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .consent-list {
+      margin: 0 0 16px;
+      padding-left: 20px;
+      font-size: 0.93rem;
+      color: var(--color-text-muted);
+    }
+
+    .consent-list li {
+      margin-bottom: 8px;
+    }
+
+    .consent-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .checkbox-card:hover {
+      border-color: var(--color-primary);
+    }
+
+    .checkbox-card.is-checked {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-soft);
+    }
+
+    .checkbox-card.is-invalid {
+      border-color: var(--color-error);
+      background-color: var(--color-error-bg);
+    }
+
+    .checkbox-input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--color-primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-text {
+      font-size: 0.94rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--color-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), transform 0.1s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-submit:focus-visible {
+      outline: 3px solid rgba(15, 81, 50, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .btn-submit.is-loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Footer Section */
+    .site-footer {
+      text-align: center;
+      padding: 20px 16px 28px;
+      color: var(--color-text-muted);
+      font-size: 0.92rem;
+      border-top: 1px solid var(--color-border-light);
+      background-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .site-footer p {
+      margin: 4px 0;
+    }
+
+    .footer-title {
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    /* Modal Dialog */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--color-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 28px 24px 24px;
+      text-align: center;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background-color: var(--color-success-bg);
+      color: var(--color-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .modal-message {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-primary);
+      background-color: var(--color-primary-soft);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-summary {
+      text-align: left;
+      background-color: #f8fafc;
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--color-border-light);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-key {
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+
+    .summary-val {
+      font-weight: 600;
+      color: var(--color-text);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .btn-modal-close {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--color-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+    }
+
+    .btn-modal-close:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    @media (max-width: 480px) {
+      .logo-container {
+        width: 82px;
+        height: 82px;
+      }
+
+      .summary-row {
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .summary-val {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrapper">
+    <section class="card" aria-labelledby="pageTitle">
+      <header class="card-header">
+        <div class="logo-container" aria-label="ตราสัญลักษณ์โครงการหรือสถานศึกษา">
+          <img
+            id="orgLogo"
+            class="logo-img"
+            src=""
+            alt="โลโก้โครงการอนุรักษ์พลังงานและสิ่งแวดล้อม"
+            hidden
+          />
+          <svg
+            id="logoFallback"
+            class="logo-fallback"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5" />
+            <path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.77 1.77 0 0 0 0-1.78l-1.35-2.33" />
+            <path d="m14 16-3 3 3 3" />
+            <path d="M8.293 13.596 7.196 9.5 3.1 10.598" />
+            <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843" />
+            <path d="m13.378 9.633 4.096 1.098 1.097-4.096" />
+          </svg>
+        </div>
+
+        <span class="badge-year">ประจำปีการศึกษา 2569</span>
+        <h1 id="pageTitle" class="card-title">
+          ระบบเก็บข้อมูลการโอนเงินจัดสรรเงินรายได้จากการจำหน่ายวัสดุรีไซเคิล
+        </h1>
+        <p class="card-subtitle">
+          เพื่อสนับสนุนโครงการจัดการแข่งขันกีฬาภายใน ประจำปีการศึกษา 2569
+        </p>
+      </header>
+
+      <div class="card-body">
+        <div id="formAlert" class="alert-banner alert-banner--error" role="alert" aria-live="assertive"></div>
+
+        <form id="consentForm" novalidate>
+          <!-- 1. เลือกคณะสี -->
+          <div class="form-group">
+            <label for="teamColor" class="form-label">
+              1. เลือกคณะสี <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <div class="select-wrapper">
+              <span id="colorIndicator" class="color-indicator" aria-hidden="true"></span>
+              <select
+                id="teamColor"
+                name="teamColor"
+                class="form-control"
+                required
+                aria-describedby="teamColorError"
+              >
+                <option value="">-- กรุณาเลือกคณะสี --</option>
+                <option value="สีฟ้า">สีฟ้า</option>
+                <option value="สีเขียว">สีเขียว</option>
+                <option value="สีเหลือง">สีเหลือง</option>
+                <option value="สีแดง">สีแดง</option>
+              </select>
+            </div>
+            <div id="teamColorError" class="field-error">กรุณาเลือกคณะสี</div>
+          </div>
+
+          <!-- 2. ชื่อ-นามสกุล คุณครูที่เป็นประธานสี -->
+          <div class="form-group">
+            <label for="presidentName" class="form-label">
+              2. ชื่อ-นามสกุล (คุณครูที่เป็นประธานสี) <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="presidentName"
+              name="presidentName"
+              class="form-control"
+              placeholder="เช่น นาย/นาง/นางสาว ชื่อ นามสกุล"
+              autocomplete="name"
+              required
+              aria-describedby="presidentNameHint presidentNameError"
+            />
+            <div id="presidentNameHint" class="field-hint">
+              กรุณาระบุคำนำหน้า ชื่อ และนามสกุลให้ถูกต้องตรงกับข้อมูลฝ่ายการเงิน
+            </div>
+            <div id="presidentNameError" class="field-error">
+              กรุณากรอกชื่อ-นามสกุล คุณครูที่เป็นประธานสีให้ครบถ้วน
+            </div>
+          </div>
+
+          <!-- 3. การอนุญาตการเข้าถึงข้อมูลพร้อมเพย์ -->
+          <div class="consent-section" aria-labelledby="consentHeading">
+            <h2 id="consentHeading" class="consent-heading">
+              3. ข้อกำหนดการอนุญาตเข้าถึงข้อมูลพร้อมเพย์ (PromptPay)
+            </h2>
+            <ol class="consent-list">
+              <li>
+                <strong>วัตถุประสงค์ในการใช้ข้อมูล:</strong> เพื่อใช้ในการโอนเงินจัดสรรรายได้จากการจำหน่ายวัสดุรีไซเคิล
+                สนับสนุนโครงการจัดการแข่งขันกีฬาภายใน ประจำปีการศึกษา 2569 ให้แก่คณะสีที่รับผิดชอบเท่านั้น
+              </li>
+              <li>
+                <strong>ขอบเขตการเข้าถึงข้อมูล:</strong> ผู้ให้ความยินยอมอนุญาตให้ผู้รับผิดชอบโครงการ
+                ประสานงานขอรับข้อมูลหมายเลขพร้อมเพย์จากฝ่ายการเงิน กลุ่มบริหารงบประมาณ โดยไม่ต้องกรอกหมายเลขบัญชีหรือพร้อมเพย์ผ่านหน้าเว็บนี้
+              </li>
+              <li>
+                <strong>การเก็บรักษาความปลอดภัยของข้อมูล:</strong> ระบบจะบันทึกเฉพาะประวัติการให้ความยินยอม
+                (คณะสี ชื่อ-นามสกุล และวัน-เวลาที่กดยอมรับ) ไว้ในฐานข้อมูลของโครงการเพื่อใช้เป็นหลักฐานประกอบการเบิกจ่ายอย่างโปร่งใส
+                และจะไม่นำไปเผยแพร่หรือใช้เพื่อวัตถุประสงค์อื่น
+              </li>
+            </ol>
+
+            <label for="consentAccepted" id="consentCard" class="checkbox-card">
+              <input
+                type="checkbox"
+                id="consentAccepted"
+                name="consentAccepted"
+                class="checkbox-input"
+                required
+                aria-describedby="consentError"
+              />
+              <span class="checkbox-text">
+                ข้าพเจ้ายอมรับและอนุญาตให้ผู้รับผิดชอบโครงการเข้าถึงข้อมูลพร้อมเพย์จากฝ่ายการเงิน กลุ่มบริหารงบประมาณ
+                เพื่อดำเนินการโอนเงินจัดสรรตามวัตถุประสงค์ข้างต้น
+              </span>
+            </label>
+            <div id="consentError" class="field-error">
+              กรุณาทำเครื่องหมายยอมรับข้อกำหนดการอนุญาตเข้าถึงข้อมูลพร้อมเพย์
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitBtnText">ยืนยันและบันทึกการอนุญาต</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-title">กิจกรรมโครงการอนุรักษ์พลังงานและสิ่งแวดล้อม</p>
+    <p>ผู้รับผิดชอบโครงการ นายศิครินทร์ แน่นอุดร</p>
+  </footer>
+
+  <!-- Pop-up Modal แจ้งผลการบันทึก -->
+  <div
+    id="successModal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    aria-describedby="modalMessage"
+  >
+    <div class="modal-dialog">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 id="modalTitle" class="modal-title">บันทึกการอนุญาตเรียบร้อยแล้ว</h2>
+      <p id="modalMessage" class="modal-message">
+        ผู้รับผิดชอบโครงการจะดำเนินการติดต่อกลุ่มบริหารงบประมาณเพื่อขอข้อมูลพร้อมเพย์ต่อไป
+      </p>
+
+      <div class="modal-summary" aria-label="สรุปข้อมูลที่บันทึก">
+        <div class="summary-row">
+          <span class="summary-key">รหัสอ้างอิง:</span>
+          <span id="summaryRefCode" class="summary-val">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">คณะสี:</span>
+          <span id="summaryTeamColor" class="summary-val">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">ประธานสี:</span>
+          <span id="summaryPresidentName" class="summary-val">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">วัน-เวลาที่บันทึก:</span>
+          <span id="summaryTimestamp" class="summary-val">-</span>
+        </div>
+      </div>
+
+      <button type="button" id="closeModalBtn" class="btn-modal-close">รับทราบ / ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * ======================================================================
+       * จุดที่ 1: วางลิงก์ Web App URL ที่ได้จาก Google Apps Script ที่นี่
+       * ตัวอย่าง: 'https://script.google.com/macros/s/AKfycbx.../exec'
+       * ======================================================================
+       */
+      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytOKWLwSESmRdBzXgGqTEoNB_EW_fQA8Yntmul7Ugddq-hLWxt5NkxP3hsRfQsOoPK/exec';
+
+      /**
+       * ======================================================================
+       * จุดที่ 2: วางลิงก์โลโก้จาก Google Drive ที่นี่
+       * วางได้ทั้งลิงก์แชร์เต็ม หรือเฉพาะ File ID
+       * (ตั้งค่าการแชร์ใน Google Drive เป็น "ทุกคนที่มีลิงก์สามารถดูได้")
+       * ======================================================================
+       */
+      const LOGO_DRIVE_LINK = 'https://lh3.googleusercontent.com/d/1e1edT_PBgB3_IxhhYbRlxTkWxuT7i2jQ';
+
+      const TEAM_COLOR_HEX = {
+        'สีฟ้า': '#0284c7',
+        'สีเขียว': '#16a34a',
+        'สีเหลือง': '#eab308',
+        'สีแดง': '#dc2626'
+      };
+
+      // DOM Elements
+      const orgLogo = document.getElementById('orgLogo');
+      const logoFallback = document.getElementById('logoFallback');
+      const consentForm = document.getElementById('consentForm');
+      const teamColorSelect = document.getElementById('teamColor');
+      const colorIndicator = document.getElementById('colorIndicator');
+      const presidentNameInput = document.getElementById('presidentName');
+      const consentCheckbox = document.getElementById('consentAccepted');
+      const consentCard = document.getElementById('consentCard');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const formAlert = document.getElementById('formAlert');
+
+      const teamColorError = document.getElementById('teamColorError');
+      const presidentNameError = document.getElementById('presidentNameError');
+      const consentError = document.getElementById('consentError');
+
+      const successModal = document.getElementById('successModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const summaryRefCode = document.getElementById('summaryRefCode');
+      const summaryTeamColor = document.getElementById('summaryTeamColor');
+      const summaryPresidentName = document.getElementById('summaryPresidentName');
+      const summaryTimestamp = document.getElementById('summaryTimestamp');
+
+      /**
+       * แปลงลิงก์ Google Drive หรือ File ID เป็น URL สำหรับแสดงรูปภาพ
+       */
+      function resolveGoogleDriveImageUrl(input) {
+        const trimmed = String(input || '').trim();
+        if (!trimmed) return '';
+
+        if (trimmed.indexOf('googleusercontent.com') !== -1) {
+          return trimmed;
+        }
+
+        const filePathMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (filePathMatch && filePathMatch[1]) {
+          return 'https://lh3.googleusercontent.com/d/' + filePathMatch[1];
+        }
+
+        const queryIdMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (queryIdMatch && queryIdMatch[1]) {
+          return 'https://lh3.googleusercontent.com/d/' + queryIdMatch[1];
+        }
+
+        if (/^[a-zA-Z0-9_-]{15,}$/.test(trimmed)) {
+          return 'https://lh3.googleusercontent.com/d/' + trimmed;
+        }
+
+        return trimmed;
+      }
+
+      /**
+       * โหลดรูปโลโก้จาก Google Drive
+       */
+      function initLogo() {
+        const imageUrl = resolveGoogleDriveImageUrl(LOGO_DRIVE_LINK);
+        if (!imageUrl) {
+          return;
+        }
+
+        orgLogo.onload = function () {
+          orgLogo.hidden = false;
+          logoFallback.style.display = 'none';
+        };
+
+        orgLogo.onerror = function () {
+          orgLogo.hidden = true;
+          logoFallback.style.display = 'block';
+        };
+
+        orgLogo.src = imageUrl;
+      }
+
+      function showFormAlert(message) {
+        if (message) {
+          formAlert.textContent = message;
+          formAlert.classList.add('is-visible');
+          formAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          formAlert.textContent = '';
+          formAlert.classList.remove('is-visible');
+        }
+      }
+
+      function setLoadingState(isLoading) {
+        submitBtn.disabled = isLoading;
+        submitBtn.classList.toggle('is-loading', isLoading);
+        submitBtnText.textContent = isLoading
+          ? 'กำลังบันทึกข้อมูล...'
+          : 'ยืนยันและบันทึกการอนุญาต';
+      }
+
+      function updateColorIndicator() {
+        const selected = teamColorSelect.value;
+        const hex = TEAM_COLOR_HEX[selected];
+        if (hex) {
+          colorIndicator.style.backgroundColor = hex;
+          colorIndicator.style.borderColor = hex;
+        } else {
+          colorIndicator.style.backgroundColor = '#e2e8f0';
+          colorIndicator.style.borderColor = '#cbd5e1';
+        }
+      }
+
+      function validateForm() {
+        let isValid = true;
+        showFormAlert('');
+
+        const teamColor = teamColorSelect.value.trim();
+        const presidentName = presidentNameInput.value.trim();
+        const consentAccepted = consentCheckbox.checked;
+
+        if (!teamColor) {
+          teamColorSelect.classList.add('is-invalid');
+          teamColorSelect.setAttribute('aria-invalid', 'true');
+          teamColorError.classList.add('is-visible');
+          isValid = false;
+        } else {
+          teamColorSelect.classList.remove('is-invalid');
+          teamColorSelect.removeAttribute('aria-invalid');
+          teamColorError.classList.remove('is-visible');
+        }
+
+        if (presidentName.length < 3) {
+          presidentNameInput.classList.add('is-invalid');
+          presidentNameInput.setAttribute('aria-invalid', 'true');
+          presidentNameError.classList.add('is-visible');
+          isValid = false;
+        } else {
+          presidentNameInput.classList.remove('is-invalid');
+          presidentNameInput.removeAttribute('aria-invalid');
+          presidentNameError.classList.remove('is-visible');
+        }
+
+        if (!consentAccepted) {
+          consentCard.classList.add('is-invalid');
+          consentCheckbox.setAttribute('aria-invalid', 'true');
+          consentError.classList.add('is-visible');
+          isValid = false;
+        } else {
+          consentCard.classList.remove('is-invalid');
+          consentCheckbox.removeAttribute('aria-invalid');
+          consentError.classList.remove('is-visible');
+        }
+
+        return isValid;
+      }
+
+      function openSuccessModal(data) {
+        summaryRefCode.textContent = data.refCode || '-';
+        summaryTeamColor.textContent = data.teamColor || '-';
+        summaryPresidentName.textContent = data.presidentName || '-';
+        summaryTimestamp.textContent = data.timestamp || '-';
+
+        successModal.classList.add('is-open');
+        closeModalBtn.focus();
+      }
+
+      function closeSuccessModal() {
+        successModal.classList.remove('is-open');
+      }
+
+      /**
+       * ส่งข้อมูลผ่าน fetch ไปยัง Google Apps Script Web App
+       */
+      async function handleFormSubmit(event) {
+        event.preventDefault();
+
+        if (!validateForm()) {
+          return;
+        }
+
+        if (!WEB_APP_URL || WEB_APP_URL.indexOf('https://script.google.com/') !== 0) {
+          showFormAlert('ยังไม่ได้ตั้งค่า WEB_APP_URL ในไฟล์ index.html กรุณานำลิงก์ Web App จาก Google Apps Script มาใส่ก่อนใช้งาน');
+          return;
+        }
+
+        const payload = {
+          teamColor: teamColorSelect.value.trim(),
+          presidentName: presidentNameInput.value.trim(),
+          consentAccepted: consentCheckbox.checked
+        };
+
+        setLoadingState(true);
+
+        try {
+          // ใช้ text/plain เพื่อหลีกเลี่ยง CORS Preflight กับ Google Apps Script
+          const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload),
+            redirect: 'follow'
+          });
+
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+
+          const result = await response.json();
+
+          if (result && result.success) {
+            consentForm.reset();
+            consentCard.classList.remove('is-checked');
+            updateColorIndicator();
+            openSuccessModal(result.data);
+          } else {
+            const errorMsg = (result && result.message)
+              ? result.message
+              : 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง';
+            showFormAlert(errorMsg);
+          }
+        } catch (error) {
+          showFormAlert('เกิดข้อผิดพลาดในการเชื่อมต่อระบบบันทึกข้อมูล กรุณาตรวจสอบอินเทอร์เน็ตหรือการตั้งค่าสิทธิ์ Web App (' + error.message + ')');
+        } finally {
+          setLoadingState(false);
+        }
+      }
+
+      // Event Listeners
+      teamColorSelect.addEventListener('change', function () {
+        updateColorIndicator();
+        if (teamColorSelect.value) {
+          teamColorSelect.classList.remove('is-invalid');
+          teamColorError.classList.remove('is-visible');
+        }
+      });
+
+      presidentNameInput.addEventListener('input', function () {
+        if (presidentNameInput.value.trim().length >= 3) {
+          presidentNameInput.classList.remove('is-invalid');
+          presidentNameError.classList.remove('is-visible');
+        }
+      });
+
+      consentCheckbox.addEventListener('change', function () {
+        consentCard.classList.toggle('is-checked', consentCheckbox.checked);
+        if (consentCheckbox.checked) {
+          consentCard.classList.remove('is-invalid');
+          consentError.classList.remove('is-visible');
+        }
+      });
+
+      consentForm.addEventListener('submit', handleFormSubmit);
+      closeModalBtn.addEventListener('click', closeSuccessModal);
+
+      successModal.addEventListener('click', function (event) {
+        if (event.target === successModal) {
+          closeSuccessModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && successModal.classList.contains('is-open')) {
+          closeSuccessModal();
+        }
+      });
+
+      initLogo();
+    })();
+  </script>
+</body>
+</html>
